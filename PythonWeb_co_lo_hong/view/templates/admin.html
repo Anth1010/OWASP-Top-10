@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Admin - Quản lý Users{% endblock %}
+{% block content %}
+
+<!-- Bọc riêng admin trong div để override max-width mặc định (500px) -->
+<div style="max-width: 1200px; margin: 0 auto;">
+
+  <h2 class="text-center mb-4">👑 Quản lý người dùng</h2>
+
+  <form method="POST" action="/admin/add" class="card p-3 mb-4 shadow-sm">
+    <div class="mb-2">
+      <input type="text" name="username" class="form-control" placeholder="Tên đăng nhập" required>
+    </div>
+    <div class="mb-2">
+      <input type="text" name="password" class="form-control" placeholder="Mật khẩu" required>
+    </div>
+    <button class="btn btn-primary w-100">➕ Thêm user</button>
+  </form>
+
+  <div class="mb-3">
+    <input type="text" id="searchUserInput" class="form-control" placeholder="🔍 Tìm user theo username...">
+  </div>
+
+  <!-- Bỏ table-responsive, cho bảng chiếm full chiều ngang -->
+  <table class="table table-bordered table-striped table-hover w-100" id="userTable">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Tên đăng nhập</th>
+        <th style="min-width: 300px">Mật khẩu</th>
+        <th>Admin?</th>
+        <th>Xoá</th>
+        <th>Chi tiết</th> <!-- ❌ Thêm cột cho A01 -->
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+        <tr class="user-row">
+          <td>{{ user['id'] }}</td>
+          <td class="username-cell">{{ user['username'] }}</td>
+          <td style="min-width: 300px; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;">
+            {{ user['password'] or '' }} <!-- ❌ A02: Hiển thị mật khẩu plain text -->
+          </td>
+          <td>{{ '✅' if user['is_admin'] else '❌' }}</td>
+          <td>
+            <form action="/admin/delete/{{ user['id'] }}" method="post" onsubmit="return confirm('Xoá user này?');">
+              <button class="btn btn-sm btn-danger">Xoá</button>
+            </form>
+          </td>
+          <td>
+            <!-- ❌ Thêm lỗ hổng A01: Broken Access Control -->
+            <a href="/admin/user/{{ user['id'] }}" class="btn btn-sm btn-info">Xem chi tiết</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <a href="/home" class="btn btn-outline-secondary mt-4">⬅️ Về trang chính</a>
+
+</div><!-- /div style="max-width:1200px;" -->
+
+<script>
+  const searchInput = document.getElementById("searchUserInput");
+  const userRows = document.querySelectorAll(".user-row");
+
+  searchInput.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+
+    userRows.forEach(row => {
+      const username = row.querySelector(".username-cell").innerText.toLowerCase();
+      if (username.includes(query)) {
+        row.style.display = "";
+      } else {
+        row.style.display = "none";
+      }
+    });
+  });
+</script>
+
+{% endblock %}
